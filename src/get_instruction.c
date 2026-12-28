@@ -43,8 +43,8 @@ static char *find_instruction2(char a, char b)
 
 static char *find_instruction(all_robot_t *all_robot, int read_index)
 {
-    char a = all_robot->arena[read_index];
-    char b = all_robot->arena[read_index + 1];
+    char a = all_robot->arena[in_memory(read_index)];
+    char b = all_robot->arena[in_memory(read_index + 1)];
 
     if (a == '0' && b == '1')
         return my_strdup("live");
@@ -140,18 +140,13 @@ int var_instruction2(int i, char *instruction, int decimal)
 
 int skip_bytes(char *instruction, int i, char *arena)
 {
-    char *hexa = malloc(sizeof(char) * 3);
-    int decimal;
+    int decimal = arena_hexa_to_decimal(i + 2, i + 3, arena);
 
     if (my_strcmp(instruction, "zjmp") == 0) {
         i = zjmp_instruction(instruction, i, arena);
         i -= 2;
         return i;
     }
-    hexa[0] = arena[i + 2];
-    hexa[1] = arena[i + 3];
-    hexa[2] = '\0';
-    decimal = hexa_to_decimal(hexa);
     i = fix_instruction(i, instruction);
     i = var_instruction(i, instruction, decimal);
     i = var_instruction2(i, instruction, decimal);
@@ -173,7 +168,9 @@ int get_instruction(all_robot_t *all_robot, int i_robot)
     if (instruction != NULL) {
         exec_instruction(instruction, all_robot, i_robot, read_index);
         read_index = skip_bytes(instruction, read_index, all_robot->arena);
+        free(instruction);
     }
     read_index += 2;
-    all_robot->robot[i_robot]->idx_robot = read_index;
+    all_robot->robot[i_robot]->idx_robot = in_memory(read_index);
+    return 0;
 }

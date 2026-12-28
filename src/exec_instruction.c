@@ -42,9 +42,10 @@ static void ld_instruction(all_robot_t *all_robot, int i_robot, int i)
     i_reg_res = arena_hexa_to_decimal(i + 6, i + 7, all_robot->arena);
     if (bin[0] == '0' && bin[1] == '1') {
         i_reg = arena_hexa_to_decimal(i + 4, i + 5, all_robot->arena);
-        if (!(i_reg > 0 && i_reg <= 16 || i_reg_res > 0 && i_reg_res <= 16))
+        if (!is_register(i_reg) || !is_register(i_reg_res))
             return;
-        all_robot->robot[i]->r[i_reg_res] = all_robot->robot[i]->r[i_reg];
+        all_robot->robot[i_robot]->r[i_reg_res] =
+            all_robot->robot[i_robot]->r[i_reg];
     }
     all_robot->robot[i_robot]->cycle_to_wait = 5;
 }
@@ -61,7 +62,7 @@ static void add_instruction(all_robot_t *all_robot, int i_robot, int i)
     int i3 = arena_hexa_to_decimal(i + 8, i + 9, all_robot->arena);
     int res = 0;
 
-    if (!(i1 > 0 && i1 <= 16 || i2 > 0 && i2 <= 16 || i3 > 0 && i3 <= 16))
+    if (!is_register(i1) || !is_register(i2) || !is_register(i3))
         return;
     res = all_robot->robot[i_robot]->r[i1] + all_robot->robot[i_robot]->r[i2];
     all_robot->robot[i_robot]->r[i3] = res;
@@ -75,9 +76,9 @@ static void sub_instruction(all_robot_t *all_robot, int i_robot, int i)
     int i3 = arena_hexa_to_decimal(i + 8, i + 9, all_robot->arena);
     int res = 0;
 
-    if (!(i1 > 0 && i1 <= 16 || i2 > 0 && i2 <= 16 || i3 > 0 && i3 <= 16))
+    if (!is_register(i1) || !is_register(i2) || !is_register(i3))
         return;
-    res = all_robot->robot[i_robot]->r[i] - all_robot->robot[i_robot]->r[i2];
+    res = all_robot->robot[i_robot]->r[i1] - all_robot->robot[i_robot]->r[i2];
     all_robot->robot[i_robot]->r[i3] = res;
     all_robot->robot[i_robot]->cycle_to_wait = 10;
 }
@@ -90,6 +91,8 @@ static void and_instruction(all_robot_t *all_robot, int i_robot, int i)
     char *bin1 = convert_binari(deci1);
     int i_reg_res = arena_hexa_to_decimal(i + 6, i + 7, all_robot->arena);
 
+    if (!is_register(i_reg_res))
+        return;
     if ((bin[0] != '0' && bin[1] != '1') && (bin1[0] != '0' && bin1[1] != '1'))
         all_robot->robot[i_robot]->r[i_reg_res] = 1;
     else
@@ -105,6 +108,8 @@ void or_instruction(all_robot_t *all_robot, int i_robot, int i)
     char *bin1 = convert_binari(deci1);
     int i_reg_res = arena_hexa_to_decimal(i + 6, i + 7, all_robot->arena);
 
+    if (!is_register(i_reg_res))
+        return;
     if ((bin[0] != '0' && bin[1] != '1') || (bin1[0] != '0' && bin1[1] != '1'))
         all_robot->robot[i_robot]->r[i_reg_res] = 1;
     else
@@ -120,27 +125,24 @@ void xor_instruction(all_robot_t *all_robot, int i_robot, int i)
     char *bin1 = convert_binari(deci1);
     int i_reg_res = arena_hexa_to_decimal(i + 6, i + 7, all_robot->arena);
 
+    if (!is_register(i_reg_res))
+        return;
     if ((bin[0] != '0' && bin[1] != '0') || (bin1[0] != '1' && bin1[1] != '1'))
-        all_robot->robot[i]->r[i_reg_res] = 0;
+        all_robot->robot[i_robot]->r[i_reg_res] = 0;
     if ((bin[0] != '0' && bin[1] != '1') || (bin1[0] != '1' && bin1[1] != '0'))
-        all_robot->robot[i]->r[i_reg_res] = 1;
+        all_robot->robot[i_robot]->r[i_reg_res] = 1;
     all_robot->robot[i_robot]->cycle_to_wait = 6;
 }
 
 int zjmp_instruction(char *instruction, int i, char *arena)
 {
-    int decimal = arena_hexa_to_decimal(i + 2, i + 3, arena);
-    int decimal2 = arena_hexa_to_decimal(i + 4, i + 5, arena);
-    int result = 0;
+    int high = arena_hexa_to_decimal(i + 2, i + 3, arena);
+    int low = arena_hexa_to_decimal(i + 4, i + 5, arena);
+    int offset = high * 256 + low;
 
-    result = decimal2 - decimal;
-    if (result < 0) {
-        result--;
-    } else
-        result++;
-    result *= 2;
-    i += result;
-    return i;
+    if (offset > 32767)
+        offset -= 65536;
+    return i + (offset % IDX_MOD) * 2;
 }
 
 void exec_instruction(char *cmd, all_robot_t *all_robot, int i, int read_index)

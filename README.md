@@ -11,7 +11,7 @@ Requirements: gcc, make (Linux).
 
 ```sh
 make
-./corewar -dump 50 alpha.cor beta.cor
+./corewar examples/alpha.cor examples/beta.cor
 ```
 
 ```
@@ -22,13 +22,16 @@ The player 2(beta) has won.
 
 Options: `-dump N` stops after N cycles, `-n` sets the number of a champion, `-a` its load address.
 
-The champions of this example come from [robotfactory](https://github.com/HediBannour/robotfactory), the assembler that turns `.s` files into `.cor` files. An interactive version of the game, written for my site, runs [in the browser](https://hedibannour.com/projects/#project-corewar).
+The two champions, in [examples/](examples), come from [robotfactory](https://github.com/HediBannour/robotfactory), the assembler that turns `.s` files into `.cor` files. An interactive version of the game, written for my site, runs [in the browser](https://hedibannour.com/projects/#project-corewar).
 
-## Known limits
+## Corrected after the project
 
-- `live`, `ld`, `add`, `sub`, `and`, `or`, `xor`, `zjmp` and `aff` run. `st`, `sti`, `ldi`, `lld`, `lldi`, `fork` and `lfork` only wait for their number of cycles: they do nothing yet.
-- Use `-dump`. Without it, the machine can read past the end of the memory and crash.
+In December 2026 the memory, which was not circular, was corrected: without `-dump`, the machine read past its end and crashed. So were `zjmp`, which jumped one byte too far, `sub` and `aff`, which read a wrong register, and register numbers, which were not checked. 180 games between random champions now end without a memory error.
+
+## Known limit
+
+`live`, `add`, `sub`, `zjmp` and `aff` do their work. The other instructions are recognised and take their number of cycles, but they have no useful effect yet.
 
 ---
 
-School project at Epitech (France). More projects: [hedibannour.com](https://hedibannour.com/#projects)
+School project at Epitech (France). More projects: [hedibannour.com](https://hedibannour.com/projects/)

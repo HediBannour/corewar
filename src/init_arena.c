@@ -66,7 +66,8 @@ char *put_robot_in_arena(robot_t *r, int index, int nbr_robot, char *arena)
     int ind = 0;
 
     for (int i = index; hexa_in_str[i - index] != '\0'; i++)
-        arena[i] = hexa_in_str[i - index];
+        arena[in_memory(i)] = hexa_in_str[i - index];
+    free(hexa_in_str);
     return arena;
 }
 

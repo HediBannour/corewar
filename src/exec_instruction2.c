@@ -12,17 +12,23 @@
 #include "../include/robot.h"
 #include "../include/op.h"
 
+/* the memory is circular: after its last address comes the first one */
+int in_memory(int i)
+{
+    i %= MEM_SIZE;
+    return i < 0 ? i + MEM_SIZE : i;
+}
+
+int is_register(int i)
+{
+    return i >= 1 && i <= REG_NUMBER;
+}
+
 int arena_hexa_to_decimal(int i1, int i2, char *arena)
 {
-    char *hexa = malloc(sizeof(char) * 3);
-    int decimal = 0;
+    char hexa[3] = {arena[in_memory(i1)], arena[in_memory(i2)], '\0'};
 
-    hexa[0] = arena[i1];
-    hexa[1] = arena[i2];
-    hexa[2] = '\0';
-    decimal = hexa_to_decimal(hexa);
-    free(hexa);
-    return decimal;
+    return hexa_to_decimal(hexa);
 }
 
 static void ldi_instruction(all_robot_t *all_robot, int i, int read_index)
@@ -62,9 +68,9 @@ static void aff_instruction(all_robot_t *all_robot, int i_robot, int i)
     int i_reg_res = arena_hexa_to_decimal(i + 4, i + 5, all_robot->arena);
 
     bin = add_zero_bin(bin);
-    if (bin[0] != '0' && bin[1] != '1')
+    if ((bin[0] != '0' && bin[1] != '1') || !is_register(i_reg_res))
         return;
-    my_printf("%d\n", all_robot->robot[i]->r[i_reg_res]);
+    my_printf("%d\n", all_robot->robot[i_robot]->r[i_reg_res]);
     all_robot->robot[i_robot]->cycle_to_wait = 2;
 }
 

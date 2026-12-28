@@ -39,7 +39,7 @@ static int find_the_index(char h)
 {
     char hex_digits[16] = "0123456789ABCDEF";
 
-    for (int i = 0; hex_digits[i] != '\0'; i++) {
+    for (int i = 0; i < 16; i++) {
         if (h == hex_digits[i])
             return i;
     }

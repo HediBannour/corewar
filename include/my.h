@@ -55,4 +55,6 @@ char **str_word_array(char *str, char separateur);
 void or_instruction(all_robot_t *all_robot, int i_robot, int i);
 void xor_instruction(all_robot_t *all_robot, int i_robot, int i);
 int arena_hexa_to_decimal(int i1, int i2, char *arena);
+int in_memory(int i);
+int is_register(int i);
 #endif /* MY_H_ */
